@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root { font-family: 'Manrope', sans-serif; color: #f3f8f8; background: #061d2a; font-synthesis: none; }
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+canvas { display: block; position: fixed; inset: 0; z-index: 0; }
+#app { position: relative; pointer-events: none; }
+.topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 27px 34px; letter-spacing: .16em; font-size: 12px; font-weight: 800; text-shadow: 0 2px 12px #00202b; }
+.brand span { color: #a4d8d9; font: 10px 'DM Mono', monospace; margin-left: 12px; letter-spacing: .12em; }
+.status { font: 10px 'DM Mono', monospace; color: #d3eeee; }
+.status i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #70e0b0; margin-right: 8px; box-shadow: 0 0 12px #70e0b0; }
+.hud { position: absolute; left: 34px; bottom: 58px; display: flex; align-items: end; gap: 30px; text-shadow: 0 2px 12px #00202b; }
+.speed-card { padding: 15px 19px; border: 1px solid #d5f3f333; background: #062b3c55; backdrop-filter: blur(8px); border-radius: 8px; min-width: 145px; }
+.eyebrow, .wind, .hint, .bottom { font: 10px 'DM Mono', monospace; letter-spacing: .1em; }
+.eyebrow { color: #b6d9dc; }
+.speed { font-size: 38px; font-weight: 700; line-height: 1.25; }
+.speed small { font: 11px 'DM Mono', monospace; color: #b6d9dc; margin-left: 6px; }
+.wind { color: #b6d9dc; margin-top: 6px; }
+.wind b { color: white; }
+.hint { color: #c4e3e5; line-height: 1.9; }
+.hint span { color: white; margin-left: 8px; }
+.crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: #e9ffff88; font: 18px 'DM Mono', monospace; }
+.bottom { position: absolute; bottom: 24px; right: 34px; color: #d3eeee; text-shadow: 0 2px 12px #00202b; }
+.bottom span { color: #8fc5ca; padding: 0 7px; }
+@media (max-width: 600px) {
+  .topbar { padding: 18px; }
+  .brand span { display: block; margin: 5px 0 0; }
+  .hud { left: 18px; bottom: 54px; gap: 12px; }
+  .bottom { right: 18px; bottom: 18px; font-size: 8px; }
+  .hint { font-size: 8px; }
+}
