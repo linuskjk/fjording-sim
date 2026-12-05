@@ -2,8 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fjording Sim</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#061d2a" />
+    <title>Fjordbound — Open Ocean</title>
   </head>
   <body>
     <div id="app">
@@ -14,3 +15,47 @@
           <div><b id="objective">First marker</b><small id="objective-distance">-- m</small></div>
         </div>
       </aside>
+
+      <div class="compass" aria-label="Compass">
+        <span>W</span><div class="compass-track"><i></i><i></i><strong id="compass">000°</strong><i></i><i></i></div><span>E</span>
+      </div>
+
+      <div class="hud-left">
+        <div class="speed-card">
+          <div class="eyebrow">VESSEL SPEED</div>
+          <div class="speed"><span id="speed">0.0</span><small>kn</small></div>
+          <div class="speed-graph"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+
+      <div class="minimap">
+        <div class="map-grid"></div>
+        <div class="map-route"><i id="map-marker-0"></i><i id="map-marker-1"></i><i id="map-marker-2"></i><i id="map-marker-3"></i><i id="map-marker-4"></i><i id="map-marker-5"></i></div>
+        <div id="minimap-boat" class="map-boat">▲</div>
+        <div class="map-label">SEVIKA <small>N 61° 14′</small></div>
+      </div>
+
+      <div class="crosshair"><span></span><span></span></div>
+
+      <div class="touch-controls">
+        <button id="touch-left" class="touch-button steer" aria-label="Steer left">‹</button>
+        <button id="touch-right" class="touch-button steer" aria-label="Steer right">›</button>
+        <button id="touch-brake" class="touch-button pedal brake" aria-label="Reverse">−</button>
+        <button id="touch-throttle" class="touch-button pedal" aria-label="Throttle">＋</button>
+      </div>
+
+      <div class="controls-tip"><b>W</b><span>THROTTLE</span><b>S</b><span>REVERSE</span><b>A / D</b><span>STEER</span><b>SHIFT</b><span>NITRO</span><b>P</b><span>PAUSE</span></div>
+
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="dialog"><span class="dialog-kicker">EXPEDITION PAUSED</span><h1>At sea</h1><p>Your route is waiting.</p><button id="resume-button">RESUME VOYAGE</button></div>
+      </div>
+      <div id="finish-card" class="overlay hidden">
+        <div class="dialog finish"><span class="dialog-kicker">ROUTE COMPLETE</span><h1>All discoveries complete</h1><p>Final time <strong id="finish-time">00:00.00</strong></p><button id="keep-exploring-button">KEEP EXPLORING</button><button id="restart-button">SAIL AGAIN</button></div>
+      </div>
+
+      <div id="quest-toast" class="quest-toast hidden"><span>DISCOVERY</span><strong id="toast-title">Location found</strong></div>
+      <div class="boost-meter"><span>BOOST</span><div><i id="boost-bar"></i></div></div>
+    </div>
+    <script type="module" src="/src/game.js"></script>
+  </body>
+</html>
