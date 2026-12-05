@@ -5,7 +5,7 @@ const seed = 842619;
 const chunkSize = 180;
 const chunks = new Map();
 const colliders = [];
-const aiBots = [];
+const aiBoats = [];
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x91bec4);
@@ -34,12 +34,40 @@ sun.shadow.camera.bottom = -90;
 sun.shadow.camera.far = 300;
 scene.add(sun);
 
-const oceanGeometry = new THREE.PlaneGeometry(1100, 1100, 150, 150);
+const oceanGeometry = new THREE.PlaneGeometry(260, 260, 100, 100);
 oceanGeometry.rotateX(-Math.PI / 2);
 const oceanMaterial = new THREE.MeshPhysicalMaterial({ color: 0x1b7282, roughness: 0.28, metalness: 0.05, clearcoat: 0.85, clearcoatRoughness: 0.22, opacity: 0.96, transparent: true });
-const ocean = new THREE.Mesh(oceanGeometry, oceanMaterial);
-ocean.receiveShadow = true;
-scene.add(ocean);
+const oceanTiles = new Map();
+function updateOceanTiles() {
+  const cx = Math.floor(boatX / 260);
+  const cz = Math.floor(boatZ / 260);
+  for (let dz = -2; dz <= 2; dz++) {
+    for (let dx = -2; dx <= 2; dx++) {
+      const tx = cx + dx;
+      const tz = cz + dz;
+      const key = `${tx},${tz}`;
+      let tile = oceanTiles.get(key);
+      if (!tile) {
+        tile = new THREE.Mesh(oceanGeometry.clone(), oceanMaterial);
+        tile.receiveShadow = true;
+        scene.add(tile);
+        oceanTiles.set(key, tile);
+      }
+      tile.position.set(tx * 260, 0, tz * 260);
+      tile.visible = true;
+      tile.userData.active = true;
+    }
+  }
+  for (const [key, tile] of oceanTiles) {
+    const [tx, tz] = key.split(',').map(Number);
+    const distance = Math.max(Math.abs(tx - cx), Math.abs(tz - cz));
+    if (distance > 3) {
+      tile.visible = false;
+      tile.userData.active = false;
+    }
+  }
+}
+const ocean = oceanTiles;
 const basePositions = oceanGeometry.attributes.position.array.slice();
 
 function waveHeight(x, z, t) {
@@ -145,7 +173,8 @@ function makeIsland(x, z, scale, kind, parent = scene) {
     }
   }
   group.position.set(x, -1, z); parent.add(group);
-  colliders.push({ x, z, radius: 7.8 * scale * (kind === 'long' ? 1.45 : 1), group });
+  const islandRadius = kind === 'beach' || kind === 'palm' ? 11.8 * scale : 9.2 * scale * (kind === 'long' ? 1.45 : 1);
+  colliders.push({ x, z, radius: islandRadius, group });
   return group;
 }
 
@@ -212,7 +241,10 @@ function dockParentFix(_group, _island) {}
 function updateChunks() {
   const cx = Math.floor(boatX / chunkSize), cz = Math.floor(boatZ / chunkSize);
   for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) generateChunk(cx + dx, cz + dz);
-  generatedChunks.forEach((group, key) => { const [x, z] = key.split(',').map(Number); group.visible = Math.max(Math.abs(x - cx), Math.abs(z - cz)) <= 2; });
+  generatedChunks.forEach((group, key) => {
+    const [x, z] = key.split(',').map(Number);
+    group.visible = Math.max(Math.abs(x - cx), Math.abs(z - cz)) <= 2;
+  });
 }
 
 for (const [x, z, h] of [[-35, -50, 0.4], [75, 40, -1.1], [-145, 165, 2.2]]) {
@@ -237,6 +269,8 @@ const clock = new THREE.Clock();
 
 function formatTime(seconds) { const min = Math.floor(seconds / 60), sec = Math.floor(seconds % 60), cs = Math.floor((seconds % 1) * 100); return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(cs).padStart(2, '0')}`; }
 
+let firstFrame = true;
+
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.04); time += dt;
@@ -251,7 +285,7 @@ function animate() {
   const steering = (left ? 1 : 0) - (right ? 1 : 0);
   if (steering) {
     const steeringStrength = THREE.MathUtils.clamp(Math.abs(speed) / 8, 0.18, 1);
-    heading += steering * 0.95 * steeringStrength * dt;
+    heading += steering * (reverse ? -1 : 1) * 0.95 * steeringStrength * dt;
   }
 
   const forwardVector = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), heading);
@@ -267,18 +301,24 @@ function animate() {
     waveHeight(boatX, boatZ - 1.2, time) +
     waveHeight(boatX, boatZ + 1.2, time)
   ) * 0.25;
-  const boatHeight = THREE.MathUtils.clamp(localWave + 0.48, -0.15, 1.12);
+  const boatHeight = THREE.MathUtils.clamp(localWave + 0.38, -0.15, 1.02);
   boat.position.set(boatX, boatHeight, boatZ); boat.rotation.y = heading;
   boat.rotation.z = THREE.MathUtils.damp(boat.rotation.z, Math.sin(time * 1.35) * 0.025 + (left ? 0.06 : right ? -0.06 : 0), 3.2, dt);
   boat.rotation.x = THREE.MathUtils.damp(boat.rotation.x, Math.sin(time * 1.1) * 0.018, 3.2, dt);
   steeringWheel.rotation.z = THREE.MathUtils.damp(steeringWheel.rotation.z, steering * 0.55, 5, dt);
   propellerBlades.forEach((blade) => blade.rotation.x += (Math.abs(speed) * 0.32 + 0.08) * dt);
 
-  const positions = oceanGeometry.attributes.position;
-  for (let i = 0; i < positions.count; i++) {
-    const x = basePositions[i * 3], z = basePositions[i * 3 + 2]; positions.array[i * 3 + 1] = waveHeight(x + boatX * 0.18, z + boatZ * 0.18, time);
+  updateOceanTiles();
+  for (const tile of oceanTiles.values()) {
+    if (!tile.visible) continue;
+    const positions = tile.geometry.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      const lx = basePositions[i * 3];
+      const lz = basePositions[i * 3 + 2];
+      positions.array[i * 3 + 1] = waveHeight(lx + tile.position.x + boatX * 0.18, lz + tile.position.z + boatZ * 0.18, time);
+    }
+    positions.needsUpdate = true;
   }
-  positions.needsUpdate = true;
   if (Math.floor(time * 8) !== Math.floor((time - dt) * 8)) oceanGeometry.computeVertexNormals();
 
   if (Math.abs(speed) > 0.8) {
@@ -336,3 +376,11 @@ document.querySelector('#keep-exploring-button')?.addEventListener('click', () =
 document.querySelector('#restart-button')?.addEventListener('click', () => location.reload());
 document.querySelector('#resume-button')?.addEventListener('click', () => document.querySelector('#pause-overlay')?.classList.add('hidden'));
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); });
+
+if (firstFrame) {
+    firstFrame = false;
+    const loading = document.querySelector('#loading-screen');
+    const loadingBar = document.querySelector('#loading-bar');
+    if (loadingBar) loadingBar.style.width = '100%';
+    setTimeout(() => loading?.classList.add('loaded'), 350);
+  }

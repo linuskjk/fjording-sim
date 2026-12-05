@@ -79,6 +79,14 @@ button { font: inherit; }
 .boost-meter div { height: 3px; background: #d8eff033; }
 .boost-meter i { display: block; height: 100%; width: 100%; background: #efc978; box-shadow: 0 0 8px #efc978; }
 
+#loading-screen { position: fixed; z-index: 100; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; background: #071d27; transition: opacity .5s ease, visibility .5s ease; }
+#loading-screen.loaded { opacity: 0; visibility: hidden; }
+.loading-mark { width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid #d7eff188; border-radius: 50%; font: 800 20px 'DM Mono', monospace; color: #dcefed; }
+.loading-title { font-size: 14px; font-weight: 800; letter-spacing: .22em; }
+.loading-track { width: 220px; height: 3px; margin-top: 8px; overflow: hidden; background: #d8eff033; }
+.loading-track i { display: block; width: 8%; height: 100%; background: #efc978; box-shadow: 0 0 10px #efc978; transition: width .18s linear; }
+.loading-label { color: #98bcc0; font: 8px 'DM Mono', monospace; letter-spacing: .12em; }
+
 @media (max-width: 700px) {
   .topbar { padding: 15px 16px; }
   .brand-mark { width: 32px; height: 32px; }
