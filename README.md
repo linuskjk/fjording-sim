@@ -1,4 +1,4 @@
-#Fjording sim
+# Fjording sim
 
 A 3D fjord exploration and sailing game build with Three.js and Vite.
 
