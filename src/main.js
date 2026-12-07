@@ -1067,3 +1067,4 @@ document.querySelector('#keep-exploring-button')?.addEventListener('click', () =
   objectiveLabel.textContent = 'Free exploration';
   objectiveDistance.textContent = 'NO ACTIVE QUEST';
 });
+

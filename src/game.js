@@ -148,8 +148,34 @@ function makeIsland(x, z, scale, kind, parent = scene) {
   rock.scale.set(kind === 'long' ? 2.5 : 1.9, kind === 'beach' ? 0.42 : 0.62, kind === 'long' ? 0.75 : 1.15); rock.position.y = 1.25 * scale; rock.castShadow = true; group.add(rock);
 
   if (kind === 'lighthouse') {
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1 * scale, 1.25 * scale, 7 * scale, 12), new THREE.MeshStandardMaterial({ color: 0xe8e2d2, roughness: 0.7 })); tower.position.set(0, 4.5 * scale, 0); tower.castShadow = true; group.add(tower);
-    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(1.04 * scale, 1.15 * scale, 1.3 * scale, 12), new THREE.MeshStandardMaterial({ color: 0xb94e43, roughness: 0.7 })); stripe.position.set(0, 5.4 * scale, 0); group.add(stripe);
+    // Build the tapered tower as adjoining open-ended sections. This avoids
+    // overlapping surfaces between the white tower and its red stripe, which
+    // otherwise cause z-fighting when viewed from a distance.
+    const towerBottom = 1;
+    const stripeBottom = 4.75;
+    const stripeTop = 6.05;
+    const towerTop = 8;
+    const towerRadiusAt = (y) => 1.25 - ((y - towerBottom) / (towerTop - towerBottom)) * 0.25;
+    const towerWhite = new THREE.MeshStandardMaterial({ color: 0xe8e2d2, roughness: 0.7 });
+    const towerRed = new THREE.MeshStandardMaterial({ color: 0xb94e43, roughness: 0.7 });
+
+    for (const section of [
+      { bottom: towerBottom, top: stripeBottom, material: towerWhite },
+      { bottom: stripeBottom, top: stripeTop, material: towerRed },
+      { bottom: stripeTop, top: towerTop, material: towerWhite }
+    ]) {
+      const lowerRadius = towerRadiusAt(section.bottom) * scale;
+      const upperRadius = towerRadiusAt(section.top) * scale;
+      const height = (section.top - section.bottom) * scale;
+      const segment = new THREE.Mesh(
+        new THREE.CylinderGeometry(upperRadius, lowerRadius, height, 12, 1, true),
+        section.material
+      );
+      segment.position.y = ((section.bottom + section.top) / 2) * scale;
+      segment.castShadow = true;
+      group.add(segment);
+    }
+
     const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.78 * scale, 0.78 * scale, 1.1 * scale, 10), new THREE.MeshStandardMaterial({ color: 0xffdf91, emissive: 0xe9a941, emissiveIntensity: 2.4, roughness: 0.25 })); lantern.position.set(0, 8.25 * scale, 0); lantern.castShadow = true; group.add(lantern);
     const roof = new THREE.Mesh(new THREE.ConeGeometry(1.35 * scale, 1.15 * scale, 12), new THREE.MeshStandardMaterial({ color: 0x5b3f35, roughness: 0.72 })); roof.position.set(0, 9.35 * scale, 0); roof.castShadow = true; group.add(roof);
   } else if (kind === 'palm' || kind === 'beach') {
@@ -247,10 +273,104 @@ function updateChunks() {
   });
 }
 
-for (const [x, z, h] of [[-35, -50, 0.4], [75, 40, -1.1], [-145, 165, 2.2]]) {
+function makeAiBoat(x, z, initialHeading, palette) {
   const ai = new THREE.Group();
-  const hull = new THREE.Mesh(new THREE.ConeGeometry(1.15, 4.8, 5), new THREE.MeshStandardMaterial({ color: 0xd8d0bf, roughness: 0.55, flatShading: true })); hull.rotation.x = Math.PI / 2; ai.add(hull); ai.position.set(x, 0.5, z); ai.userData.heading = h; scene.add(ai); aiBoats.push(ai);
+
+  // AI vessels share the player's motorboat silhouette, but use simpler,
+  // more weathered finishes and slightly less equipment so the player's boat
+  // remains the most detailed and visually distinctive vessel.
+  const aiHullMaterial = new THREE.MeshPhysicalMaterial({
+    color: palette.hull,
+    roughness: 0.62,
+    metalness: 0.035,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.55,
+    flatShading: true
+  });
+  const aiDeckMaterial = new THREE.MeshStandardMaterial({ color: palette.deck, roughness: 0.82, flatShading: true });
+  const aiTrimMaterial = new THREE.MeshStandardMaterial({ color: palette.trim, roughness: 0.68, metalness: 0.04 });
+  const aiGlassMaterial = new THREE.MeshPhysicalMaterial({
+    color: palette.glass,
+    roughness: 0.28,
+    metalness: 0.02,
+    transparent: true,
+    opacity: 0.48,
+    side: THREE.DoubleSide
+  });
+  const aiMetalMaterial = new THREE.MeshStandardMaterial({ color: 0x8c9998, roughness: 0.48, metalness: 0.48 });
+  const aiLightMaterial = (color) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, roughness: 0.5 });
+
+  const aiHull = new THREE.Mesh(hullGeometry(5.35, 1.28, 0.74), aiHullMaterial);
+  aiHull.position.y = 0.12;
+  aiHull.rotation.y = Math.PI;
+  aiHull.castShadow = true;
+  aiHull.receiveShadow = true;
+  ai.add(aiHull);
+
+  const aiDeck = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.12, 3.05), aiDeckMaterial);
+  aiDeck.position.set(0, 0.62, 0.12);
+  aiDeck.castShadow = true;
+  aiDeck.receiveShadow = true;
+  ai.add(aiDeck);
+
+  const aiConsole = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.52, 0.68), aiTrimMaterial);
+  aiConsole.position.set(0, 0.94, 0.68);
+  aiConsole.castShadow = true;
+  ai.add(aiConsole);
+
+  const aiWindshield = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.52, 0.055), aiGlassMaterial);
+  aiWindshield.position.set(0, 1.34, 0.38);
+  aiWindshield.rotation.x = -0.42;
+  ai.add(aiWindshield);
+
+  const aiWheel = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.022, 7, 18), aiMetalMaterial);
+  aiWheel.position.set(0, 1.34, 1.0);
+  aiWheel.rotation.x = Math.PI / 2;
+  ai.add(aiWheel);
+
+  // Modest side rails and navigation lamps keep the boats readable as vessels.
+  for (const side of [-1, 1]) {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 4.35, 7), aiMetalMaterial);
+    rail.rotation.x = Math.PI / 2;
+    rail.position.set(side * 0.91, 0.46, 0);
+    rail.castShadow = true;
+    ai.add(rail);
+
+    const lamp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.052, 8, 6),
+      aiLightMaterial(side < 0 ? 0x9d4544 : 0x4c9a7d)
+    );
+    lamp.position.set(side * 0.79, 0.77, -2.22);
+    ai.add(lamp);
+  }
+
+  // A subdued outboard motor gives each AI boat a believable stern silhouette.
+  const motorBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.58, 0.48), aiTrimMaterial);
+  motorBase.position.set(0, 0.52, 2.55);
+  motorBase.castShadow = true;
+  ai.add(motorBase);
+
+  const motorCover = new THREE.Mesh(new THREE.SphereGeometry(0.405, 10, 8), aiHullMaterial);
+  motorCover.scale.set(0.88, 1.12, 1);
+  motorCover.position.set(0, 0.91, 2.52);
+  motorCover.castShadow = true;
+  ai.add(motorCover);
+
+  const motorLeg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.55, 0.14), aiMetalMaterial);
+  motorLeg.position.set(0, 0.17, 2.73);
+  ai.add(motorLeg);
+
+  ai.scale.setScalar(0.92);
+  ai.position.set(x, 0.5, z);
+  ai.userData.heading = initialHeading;
+  ai.userData.radius = 3.2;
+  scene.add(ai);
+  aiBoats.push(ai);
 }
+
+makeAiBoat(-35, -50, 0.4, { hull: 0x6a7778, deck: 0xd0cbbd, trim: 0x35444a, glass: 0x6f9297 });
+makeAiBoat(75, 40, -1.1, { hull: 0x405964, deck: 0xcac5b9, trim: 0x2d3f46, glass: 0x63848a });
+makeAiBoat(-145, 165, 2.2, { hull: 0x626d5f, deck: 0xd4cbb8, trim: 0x3c4740, glass: 0x738a83 });
 
 let heading = 0, speed = 5.5, boatX = 0, boatZ = 0, time = 0, elapsed = 0, routeComplete = false, boostEnergy = 100;
 const keys = new Set();
@@ -336,9 +456,17 @@ function animate() {
 
   aiBoats.forEach((ai, i) => {
     ai.userData.heading += Math.sin(time * 0.18 + i) * dt * 0.12;
-    ai.position.x += Math.sin(ai.userData.heading) * 1.8 * dt; ai.position.z -= Math.cos(ai.userData.heading) * 1.8 * dt;
-    ai.position.y = waveHeight(ai.position.x, ai.position.z, time) + 0.35; ai.rotation.y = ai.userData.heading;
-    if (Math.hypot(ai.position.x - boatX, ai.position.z - boatZ) < 4.5) { boatX -= forwardVector.x * 0.8; boatZ -= forwardVector.z * 0.8; speed *= -0.25; }
+    ai.position.x += Math.sin(ai.userData.heading) * 1.8 * dt;
+    ai.position.z -= Math.cos(ai.userData.heading) * 1.8 * dt;
+    ai.position.y = waveHeight(ai.position.x, ai.position.z, time) + 0.35;
+    ai.rotation.y = ai.userData.heading;
+    ai.rotation.z = Math.sin(time * 1.2 + i) * 0.022;
+    ai.rotation.x = Math.sin(time * 0.95 + i * 0.7) * 0.014;
+    if (Math.hypot(ai.position.x - boatX, ai.position.z - boatZ) < 4.5) {
+      boatX -= forwardVector.x * 0.8;
+      boatZ -= forwardVector.z * 0.8;
+      speed *= -0.25;
+    }
   });
 
   const desiredCamera = new THREE.Vector3(boatX, 0, boatZ).add(new THREE.Vector3(Math.sin(heading) * 13.5, 8.3, Math.cos(heading) * 13.5));
