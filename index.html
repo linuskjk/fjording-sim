@@ -42,7 +42,7 @@
         <button id="touch-throttle" class="touch-button pedal" aria-label="Throttle">＋</button>
       </div>
 
-      <div class="controls-tip"><b>W</b><span>THROTTLE</span><b>S</b><span>REVERSE</span><b>A / D</b><span>STEER</span><b>SHIFT</b><span>NITRO</span><b>P</b><span>PAUSE</span></div>
+      <div class="controls-tip"><b>W</b><span>THROTTLE</span><b>S</b><span>REVERSE</span><b>A / D</b><span>STEER</span><b>SHIFT</b><span>NITRO</span><b>P</b><span>PAUSE</span><b>E</b><span>WORKSTATION</span></div>
 
       <div id="pause-overlay" class="overlay hidden">
         <div class="dialog"><span class="dialog-kicker">EXPEDITION PAUSED</span><h1>At sea</h1><p>Your route is waiting.</p><button id="resume-button">RESUME VOYAGE</button></div>
@@ -54,6 +54,96 @@
       <div id="quest-toast" class="quest-toast hidden"><span>DISCOVERY</span><strong id="toast-title">Location found</strong></div>
       <div class="boost-meter"><span>BOOST</span><div><i id="boost-bar"></i></div></div>
     </div>
+    <div id="computer-overlay" class="computer-overlay" data-stage="off" aria-hidden="true">
+      <section class="computer-boot" aria-label="NORD OS startup">
+        <div class="boot-content">
+          <div class="boot-brand" id="boot-brand">
+            <div class="boot-emblem" aria-hidden="true">
+              <svg viewBox="0 0 64 64" role="presentation">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" />
+                <path d="M32 9 37 27 55 32 37 37 32 55 27 37 9 32 27 27Z" fill="currentColor" />
+                <circle cx="32" cy="32" r="4" fill="#07151d" />
+              </svg>
+            </div>
+            <div class="boot-wordmark">NORD</div>
+            <div class="boot-subtitle">PERSONAL SYSTEM</div>
+          </div>
+
+          <div class="boot-progress-block" id="boot-progress-block">
+            <div class="boot-status-row">
+              <span id="boot-status">CHECKING HARDWARE</span>
+              <strong id="boot-percent">0%</strong>
+            </div>
+            <div class="boot-progress-track"><i id="boot-progress-fill"></i></div>
+            <div class="boot-build-row"><span>FJORD SYSTEMS</span><span>BUILD 0.1.0</span></div>
+          </div>
+        </div>
+        <div class="boot-corner-note">NORD OS <span>•</span> SECURE STARTUP</div>
+      </section>
+
+      <section class="desktop-shell" aria-label="NORD OS desktop">
+        <header class="desktop-topbar">
+          <div class="desktop-brand">
+            <span class="desktop-brand-mark">N</span>
+            <span>NORD <small>OPERATING SYSTEM</small></span>
+          </div>
+          <div class="desktop-top-status"><i></i> WORKSTATION ONLINE</div>
+          <div class="desktop-user"><span class="desktop-user-dot">U</span><span>ONBOARD USER</span></div>
+        </header>
+
+        <main class="desktop-main">
+          <div class="desktop-welcome">
+            <div class="desktop-eyebrow">YOUR PERSONAL WORKSPACE</div>
+            <h1>Welcome aboard.</h1>
+            <p>A quiet place to think, build and create.</p>
+          </div>
+
+          <div class="desktop-workspace-grid">
+            <div class="desktop-apps-panel">
+              <div class="desktop-section-heading"><span>APPLICATIONS</span><small>WORKSPACE</small></div>
+              <div class="desktop-app-grid">
+                <div class="desktop-app-card">
+                  <span class="desktop-app-icon code-icon" aria-hidden="true">&lt;/&gt;</span>
+                  <span class="desktop-app-copy"><strong>Code Studio</strong><small>COMING SOON</small></span>
+                  <span class="app-soon-dot"></span>
+                </div>
+                <div class="desktop-app-card">
+                  <span class="desktop-app-icon terminal-icon" aria-hidden="true">$_</span>
+                  <span class="desktop-app-copy"><strong>Terminal</strong><small>COMING SOON</small></span>
+                  <span class="app-soon-dot"></span>
+                </div>
+                <div class="desktop-app-card">
+                  <span class="desktop-app-icon files-icon" aria-hidden="true">▰</span>
+                  <span class="desktop-app-copy"><strong>My Files</strong><small>COMING SOON</small></span>
+                  <span class="app-soon-dot"></span>
+                </div>
+                <div class="desktop-app-card">
+                  <span class="desktop-app-icon notes-icon" aria-hidden="true">▤</span>
+                  <span class="desktop-app-copy"><strong>Notes</strong><small>COMING SOON</small></span>
+                  <span class="app-soon-dot"></span>
+                </div>
+              </div>
+            </div>
+
+            <aside class="desktop-system-card">
+              <div class="desktop-section-heading"><span>SYSTEM STATUS</span><small>LOCAL DEVICE</small></div>
+              <div class="system-status-emblem">✳</div>
+              <strong class="system-ready-title">All systems ready</strong>
+              <p>Your workstation has started successfully.</p>
+              <div class="system-stat"><span>DISPLAY</span><b>ONLINE</b></div>
+              <div class="system-stat"><span>SESSION</span><b>LOCAL</b></div>
+              <div class="system-stat"><span>NETWORK</span><b>STANDBY</b></div>
+            </aside>
+           </div>
+        </main>
+
+        <footer class="desktop-taskbar">
+          <div class="taskbar-start"><span class="taskbar-mark">N</span><span>NORD OS</span></div>
+          <div class="taskbar-message">A WORKSPACE FOR THE QUIET MOMENTS BETWEEN DESTINATIONS</div>
+        </footer>
+      </section>
+    </div>
+
     <script type="module" src="/src/game.js"></script>
   </body>
 </html>

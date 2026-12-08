@@ -148,9 +148,6 @@ function makeIsland(x, z, scale, kind, parent = scene) {
   rock.scale.set(kind === 'long' ? 2.5 : 1.9, kind === 'beach' ? 0.42 : 0.62, kind === 'long' ? 0.75 : 1.15); rock.position.y = 1.25 * scale; rock.castShadow = true; group.add(rock);
 
   if (kind === 'lighthouse') {
-    // Build the tapered tower as adjoining open-ended sections. This avoids
-    // overlapping surfaces between the white tower and its red stripe, which
-    // otherwise cause z-fighting when viewed from a distance.
     const towerBottom = 1;
     const stripeBottom = 4.75;
     const stripeTop = 6.05;
@@ -276,9 +273,6 @@ function updateChunks() {
 function makeAiBoat(x, z, initialHeading, palette) {
   const ai = new THREE.Group();
 
-  // AI vessels share the player's motorboat silhouette, but use simpler,
-  // more weathered finishes and slightly less equipment so the player's boat
-  // remains the most detailed and visually distinctive vessel.
   const aiHullMaterial = new THREE.MeshPhysicalMaterial({
     color: palette.hull,
     roughness: 0.62,
@@ -328,7 +322,6 @@ function makeAiBoat(x, z, initialHeading, palette) {
   aiWheel.rotation.x = Math.PI / 2;
   ai.add(aiWheel);
 
-  // Modest side rails and navigation lamps keep the boats readable as vessels.
   for (const side of [-1, 1]) {
     const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 4.35, 7), aiMetalMaterial);
     rail.rotation.x = Math.PI / 2;
@@ -344,7 +337,6 @@ function makeAiBoat(x, z, initialHeading, palette) {
     ai.add(lamp);
   }
 
-  // A subdued outboard motor gives each AI boat a believable stern silhouette.
   const motorBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.58, 0.48), aiTrimMaterial);
   motorBase.position.set(0, 0.52, 2.55);
   motorBase.castShadow = true;
