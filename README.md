@@ -8,7 +8,7 @@ A 3D browser game designed to simulate "Fjording". You can steer your motor boat
 ## About the Project
 
 <div align="center"> 
-  <img src="assets/demo.gif" alt="screenshot" />
+  <img src="assets/output.gif" alt="screenshot" />
 </div>
 
 ## Controls
