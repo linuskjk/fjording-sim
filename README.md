@@ -8,7 +8,7 @@
 <br />
 
 <a href="https://fjording.linuskjk.hackclub.app/" target="_blank">
-  <img src="https://shields.io▶_Play_Live_Demo-2ea44f?style=for-the-badge" alt="Play Live Demo" />
+  <img src="https://img.shields.io/badge/PLAY-0284c7?style=for-the-badge&logoColor=white" alt="Play Live" />
 </a>
 
 
