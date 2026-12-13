@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#061d2a" />
-    <title>fjording-sim</title>
+    <title>Fjording Sim</title>
   </head>
   <body>
-    <div id="loading-screen"><div class="loading-mark">F</div><div class="loading-title">FJORDBOUND</div><div class="loading-track"><i id="loading-bar"></i></div><div class="loading-label" id="loading-label">Building the horizon</div></div>
+    <div id="loading-screen"><div class="loading-mark">F</div><div class="loading-title">FJORDING SIM</div><div class="loading-track"><i id="loading-bar"></i></div><div class="loading-label" id="loading-label">Building the horizon</div></div>
     <div id="app">
       <aside class="objective-card">
         <div class="objective-top"><span>EXPEDITION</span><strong id="route-count">0/6</strong></div>
@@ -42,8 +42,29 @@
         <button id="touch-throttle" class="touch-button pedal" aria-label="Throttle">＋</button>
       </div>
 
-      <div class="controls-tip"><b>W</b><span>THROTTLE</span><b>S</b><span>REVERSE</span><b>A / D</b><span>STEER</span><b>SHIFT</b><span>NITRO</span><b>P</b><span>PAUSE</span><b>E</b><span>WORKSTATION</span></div>
+      <div class="controls-tip"><b>W</b><span>THROTTLE</span><b>S</b><span>REVERSE</span><b>A / D</b><span>STEER</span><b>SHIFT</b><span>NITRO</span><b>P</b><span>GRAPHICS</span><b>E</b><span>WORKSTATION</span></div>
 
+      <div id="graphics-settings-overlay" class="graphics-settings-overlay hidden" aria-hidden="true">
+        <section class="graphics-settings-card" role="dialog" aria-modal="true" aria-labelledby="graphics-settings-title">
+          <header class="graphics-settings-header">
+            <div class="graphics-settings-brand"><span class="graphics-settings-mark">F</span><div><small>FJORDING SIM</small><h2 id="graphics-settings-title">Graphics settings</h2></div></div>
+            <button type="button" id="graphics-close-button" class="graphics-close-button" aria-label="Close graphics settings">×</button>
+          </header>
+          <div class="graphics-settings-body">
+            <div class="graphics-settings-intro"><span class="settings-live-dot"></span><span>Changes apply immediately</span><kbd>P</kbd><span>close</span></div>
+            <label class="graphics-control-row graphics-preset-row"><span><strong>Quality profile</strong><small>Quickly configure several graphics options</small></span><select id="graphics-preset"><option value="memorySaver">Memory Saver</option><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="quality">Quality</option><option value="custom">Custom</option></select></label>
+            <div class="graphics-control-row range-row"><label for="graphics-scale"><strong>Render resolution</strong><small>Scales the display resolution; 100% uses the full effective device-pixel ratio</small></label><div class="range-control"><input id="graphics-scale" type="range" min="50" max="100" step="5" value="72"><output id="graphics-scale-value">72%</output></div></div>
+            <div class="graphics-control-row range-row"><label for="graphics-distance"><strong>Render distance</strong><small>How far islands and world details remain visible</small></label><div class="range-control"><input id="graphics-distance" type="range" min="140" max="420" step="10" value="230"><output id="graphics-distance-value">230 m</output></div></div>
+            <div class="graphics-control-row range-row"><label for="graphics-lod"><strong>High-detail distance</strong><small>Beyond this point, islands switch to simpler silhouettes</small></label><div class="range-control"><input id="graphics-lod" type="range" min="55" max="260" step="5" value="92"><output id="graphics-lod-value">92 m</output></div></div>
+            <label class="graphics-control-row"><span><strong>Anti-aliasing</strong><small>FXAA smooths jagged edges using a post-process pass</small></span><select id="graphics-antialias"><option value="off">Off  -  lowest cost</option><option value="fxaa">FXAA  -  smoother edges</option></select></label>
+            <label class="graphics-control-row"><span><strong>Dynamic shadows</strong><small>Real-time shadows from the sun; uses additional GPU memory</small></span><input id="graphics-shadows" class="graphics-switch" type="checkbox"></label>
+            <label class="graphics-control-row"><span><strong>Shadow resolution</strong><small>Higher resolution gives sharper shadow edges</small></span><select id="graphics-shadow-resolution"><option value="256">Low  -  256</option><option value="512">Medium  -  512</option><option value="1024">High  -  1024</option></select></label>
+            <label class="graphics-control-row"><span><strong>Camera visibility culling</strong><small>Skip chunks outside the camera view, as well as distant chunks</small></span><input id="graphics-culling" class="graphics-switch" type="checkbox" checked></label>
+            <label class="graphics-control-row"><span><strong>Preload nearby sectors</strong><small>Builds nearby procedural areas gradually to reduce sudden generation pauses</small></span><input id="graphics-preload" class="graphics-switch" type="checkbox" checked></label>
+          </div>
+          <footer class="graphics-settings-footer"><span>Graphics settings</span><span>ESC TO CLOSE</span></footer>
+        </section>
+      </div>
       <div id="pause-overlay" class="overlay hidden">
         <div class="dialog"><span class="dialog-kicker">EXPEDITION PAUSED</span><h1>At sea</h1><p>Your route is waiting.</p><button id="resume-button">RESUME VOYAGE</button></div>
       </div>
@@ -55,93 +76,131 @@
       <div class="boost-meter"><span>BOOST</span><div><i id="boost-bar"></i></div></div>
     </div>
     <div id="computer-overlay" class="computer-overlay" data-stage="off" aria-hidden="true">
-      <section class="computer-boot" aria-label="NORD OS startup">
+      <section class="computer-boot" aria-label="Fjord OS startup">
         <div class="boot-content">
-          <div class="boot-brand" id="boot-brand">
-            <div class="boot-emblem" aria-hidden="true">
-              <svg viewBox="0 0 64 64" role="presentation">
-                <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" />
-                <path d="M32 9 37 27 55 32 37 37 32 55 27 37 9 32 27 27Z" fill="currentColor" />
-                <circle cx="32" cy="32" r="4" fill="#07151d" />
-              </svg>
-            </div>
-            <div class="boot-wordmark">NORD</div>
-            <div class="boot-subtitle">PERSONAL SYSTEM</div>
-          </div>
+          <div class="boot-brand" id="boot-brand"><div class="boot-wordmark">Fjord OS</div></div>
 
           <div class="boot-progress-block" id="boot-progress-block">
             <div class="boot-status-row">
-              <span id="boot-status">CHECKING HARDWARE</span>
+              <span id="boot-status">STARTING COMPUTER</span>
               <strong id="boot-percent">0%</strong>
             </div>
             <div class="boot-progress-track"><i id="boot-progress-fill"></i></div>
-            <div class="boot-build-row"><span>FJORD SYSTEMS</span><span>BUILD 0.1.0</span></div>
           </div>
         </div>
-        <div class="boot-corner-note">NORD OS <span>•</span> SECURE STARTUP</div>
       </section>
 
-      <section class="desktop-shell" aria-label="NORD OS desktop">
-        <header class="desktop-topbar">
-          <div class="desktop-brand">
-            <span class="desktop-brand-mark">N</span>
-            <span>NORD <small>OPERATING SYSTEM</small></span>
+      <section class="computer-login" aria-label="Fjord OS sign in">
+        <div class="login-card">
+          <div class="login-titlebar"><strong>Fjord OS</strong><span>Sign in</span></div>
+          <div class="login-content">
+            <div class="login-avatar">C</div>
+            <div class="login-kicker">USER ACCOUNT</div>
+            <h1>Welcome</h1>
+            <p>Captain</p>
+            <button id="login-continue-button" type="button">Sign In</button>
+            <small>Press Enter to continue</small>
           </div>
-          <div class="desktop-top-status"><i></i> WORKSTATION ONLINE</div>
-          <div class="desktop-user"><span class="desktop-user-dot">U</span><span>ONBOARD USER</span></div>
-        </header>
+        </div>
+      </section>
 
-        <main class="desktop-main">
-          <div class="desktop-welcome">
-            <div class="desktop-eyebrow">YOUR PERSONAL WORKSPACE</div>
-            <h1>Welcome aboard.</h1>
-            <p>A quiet place to think, build and create.</p>
-          </div>
-
-          <div class="desktop-workspace-grid">
-            <div class="desktop-apps-panel">
-              <div class="desktop-section-heading"><span>APPLICATIONS</span><small>WORKSPACE</small></div>
-              <div class="desktop-app-grid">
-                <div class="desktop-app-card">
-                  <span class="desktop-app-icon code-icon" aria-hidden="true">&lt;/&gt;</span>
-                  <span class="desktop-app-copy"><strong>Code Studio</strong><small>COMING SOON</small></span>
-                  <span class="app-soon-dot"></span>
-                </div>
-                <div class="desktop-app-card">
-                  <span class="desktop-app-icon terminal-icon" aria-hidden="true">$_</span>
-                  <span class="desktop-app-copy"><strong>Terminal</strong><small>COMING SOON</small></span>
-                  <span class="app-soon-dot"></span>
-                </div>
-                <div class="desktop-app-card">
-                  <span class="desktop-app-icon files-icon" aria-hidden="true">▰</span>
-                  <span class="desktop-app-copy"><strong>My Files</strong><small>COMING SOON</small></span>
-                  <span class="app-soon-dot"></span>
-                </div>
-                <div class="desktop-app-card">
-                  <span class="desktop-app-icon notes-icon" aria-hidden="true">▤</span>
-                  <span class="desktop-app-copy"><strong>Notes</strong><small>COMING SOON</small></span>
-                  <span class="app-soon-dot"></span>
-                </div>
-              </div>
+      <section class="desktop-shell" aria-label="Fjord OS desktop">
+        <header class="legacy-topbar" aria-label="Fjord OS title bar">
+          <div class="legacy-topbar-app"><strong>Fjord OS</strong></div>
+          <div class="legacy-topbar-right">
+            <time id="legacy-topbar-clock">--:--</time>
+            <span class="legacy-topbar-separator"></span>
+            <time id="legacy-topbar-date">--</time>
+            <div class="legacy-window-buttons">
+              <button id="legacy-desktop-minimize" type="button" aria-label="Minimize desktop">_</button>
+              <button id="legacy-desktop-maximize" type="button" aria-label="Restore or maximize desktop">□</button>
+              <button id="legacy-desktop-close" type="button" aria-label="Return to sailing">×</button>
             </div>
+          </div>
+        </header>
+        <button id="desktop-panel-backdrop" class="desktop-panel-backdrop" type="button" aria-label="Close open panel" hidden></button>
 
-            <aside class="desktop-system-card">
-              <div class="desktop-section-heading"><span>SYSTEM STATUS</span><small>LOCAL DEVICE</small></div>
-              <div class="system-status-emblem">✳</div>
-              <strong class="system-ready-title">All systems ready</strong>
-              <p>Your workstation has started successfully.</p>
-              <div class="system-stat"><span>DISPLAY</span><b>ONLINE</b></div>
-              <div class="system-stat"><span>SESSION</span><b>LOCAL</b></div>
-              <div class="system-stat"><span>NETWORK</span><b>STANDBY</b></div>
-            </aside>
-           </div>
-        </main>
+        <div class="desktop-shortcuts" id="desktop-shortcuts" aria-label="Desktop applications">
+          <button class="desktop-shortcut" type="button" data-open-app="files"><span class="shortcut-icon mypc" aria-hidden="true"><i></i></span><span>My PC</span></button>
+          <button class="desktop-shortcut" type="button" data-open-app="trash"><span class="shortcut-icon recycle" aria-hidden="true"><i></i></span><span>Recycle Bin</span></button>
+          <button class="desktop-shortcut" type="button" data-open-app="browser"><span class="shortcut-icon browser" aria-hidden="true"><i></i></span><span>Browser</span></button>
+          <button class="desktop-shortcut" type="button" data-open-app="notes"><span class="shortcut-icon notes" aria-hidden="true"><i></i></span><span>Notes</span></button>
+          <button class="desktop-shortcut" type="button" data-open-app="settings"><span class="shortcut-icon settings" aria-hidden="true"><i></i></span><span>Settings</span></button>
+        </div>
+
+        <aside class="desktop-welcome-widget" aria-label="Desktop clock">
+          <div class="legacy-clock-titlebar"><strong>Clock</strong><button id="desktop-clock-close" type="button" aria-label="Close clock">×</button></div>
+          <div class="widget-clock" id="desktop-clock-large">--:--</div>
+          <div class="widget-date" id="desktop-date-large">--</div>
+        </aside>
+
+        <nav id="desktop-context-menu" class="desktop-context-menu" aria-label="Desktop options" hidden>
+          <button type="button" data-context-action="refresh">Refresh desktop</button>
+          <button type="button" data-open-app="system">System information</button>
+          <button type="button" data-open-app="settings">Personalize</button>
+          <div></div>
+          <button type="button" data-open-app="files">Open My Files</button>
+        </nav>
+
+        <div id="desktop-windows" class="desktop-windows" aria-live="polite"></div>
+
+        <section id="desktop-start-menu" class="desktop-start-menu" aria-label="Start menu" hidden>
+          <div class="start-menu-header"><span class="start-menu-avatar">F</span><div><strong>Fjord OS</strong><small>Programs</small></div></div>
+          <label class="start-search"><span>⌕</span><input id="start-search-input" type="search" placeholder="Search applications" autocomplete="off"></label>
+          <div class="start-menu-label">Programs</div>
+          <div class="start-app-list">
+            <button type="button" data-open-app="code"><span class="start-program-icon start-icon-code" aria-hidden="true">Py</span> Code Studio</button>
+            <button type="button" data-open-app="terminal"><span class="start-program-icon start-icon-terminal" aria-hidden="true">&gt;_</span> Terminal</button>
+            <button type="button" data-open-app="files"><span class="start-program-icon start-icon-files" aria-hidden="true">F</span> My Files</button>
+            <button type="button" data-open-app="trash"><span class="start-program-icon start-icon-trash" aria-hidden="true">R</span> Recycle Bin</button>
+            <button type="button" data-open-app="notes"><span class="start-program-icon start-icon-notes" aria-hidden="true">N</span> Notes</button>
+            <button type="button" data-open-app="browser"><span class="start-program-icon start-icon-browser" aria-hidden="true">W</span> Browser</button>
+            <button type="button" data-open-app="calculator"><span class="start-program-icon start-icon-calculator" aria-hidden="true">+</span> Calculator</button>
+            <button type="button" data-open-app="settings"><span class="start-program-icon start-icon-settings" aria-hidden="true">S</span> Settings</button>
+            <button type="button" data-open-app="taskmanager"><span class="start-program-icon start-icon-taskmanager" aria-hidden="true">M</span> Task Manager</button>
+            <button type="button" data-open-app="paint"><span class="start-program-icon start-icon-paint" aria-hidden="true">P</span> Paint</button>
+            <button type="button" data-open-app="calendar"><span class="start-program-icon start-icon-calendar" aria-hidden="true">C</span> Calendar</button>
+            <button type="button" data-open-app="system"><span class="start-program-icon start-icon-system" aria-hidden="true">i</span> System Information</button>
+          </div>
+          <div class="start-menu-footer"><span>Captain</span><div><button type="button" data-system-action="lock">LOCK</button><button type="button" data-open-app="settings">SETTINGS</button></div></div>
+        </section>
+
+        <section id="computer-lock-screen" class="computer-lock-screen" aria-label="Locked computer" hidden>
+          <div class="lock-screen-content">
+            <div class="lock-screen-titlebar"><strong>Fjord OS</strong><span>Locked</span></div>
+            <div class="lock-screen-inner">
+              <div class="lock-screen-clock" id="lock-screen-clock">--:--</div>
+              <div class="lock-screen-date" id="lock-screen-date">--</div>
+              <div class="lock-screen-user"><span class="lock-screen-avatar">C</span><strong>Captain</strong></div>
+              <button type="button" id="unlock-computer-button">Unlock</button>
+              <small class="lock-screen-hint">Press Enter to continue</small>
+            </div>
+          </div>
+        </section>
+
+        <section id="quick-settings-panel" class="quick-settings-panel" aria-label="Quick settings" hidden>
+          <div class="quick-settings-heading"><strong>Quick settings</strong></div>
+          <div class="quick-settings-grid">
+            <button type="button" id="quick-theme-button"><span class="quick-icon quick-icon-appearance" aria-hidden="true">A</span><strong>Appearance</strong><small>Switch theme</small></button>
+            <button type="button" id="quick-night-button"><span class="quick-icon quick-icon-night" aria-hidden="true">N</span><strong>Night light</strong><small>Warm display</small></button>
+            <button type="button" id="quick-memory-button"><span class="quick-icon quick-icon-memory" aria-hidden="true">M</span><strong>Memory saver</strong><small>Reduce graphics load</small></button>
+          </div>
+          <label class="quick-brightness"><span>DISPLAY BRIGHTNESS <strong id="brightness-value">100%</strong></span><input id="quick-brightness-slider" type="range" min="65" max="100" value="100"></label>
+          <div class="quick-settings-footer"><button type="button" id="quick-open-settings">Settings</button></div>
+        </section>
 
         <footer class="desktop-taskbar">
-          <div class="taskbar-start"><span class="taskbar-mark">N</span><span>NORD OS</span></div>
-          <div class="taskbar-message">A WORKSPACE FOR THE QUIET MOMENTS BETWEEN DESTINATIONS</div>
+          <button id="taskbar-start-button" class="taskbar-start-button" type="button" aria-label="Open Start menu"><span class="taskbar-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>Start</strong></button>
+          <div id="taskbar-apps" class="taskbar-apps"></div>
+          <div class="taskbar-right">
+            <span class="legacy-tray-volume" title="Volume" aria-label="Volume"></span>
+            <span class="legacy-tray-signal" title="Network" aria-label="Network"></span>
+            <button type="button" id="taskbar-quick-button" class="taskbar-quick-button" aria-label="Open quick settings"></button>
+          </div>
         </footer>
+        <a class="wallpaper-credit" href="https://commons.wikimedia.org/wiki/File:View_over_Geirangerfjorden,_M%C3%B8re_og_Romsdal,_Norway.jpg" target="_blank" rel="noopener noreferrer">FJORD WALLPAPER  -  S. M. TUNLI  -  CC BY-SA 4.0</a>
       </section>
+      <button id="desktop-restore-button" class="desktop-restore-button" type="button" hidden>Restore Fjord OS</button>
     </div>
 
     <script type="module" src="/src/game.js"></script>
