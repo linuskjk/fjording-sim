@@ -2,8 +2,12 @@
 
 A 3D fjord exploration and sailing game build with Three.js and Vite.
 
+
+
 ## Features
 
+
+### Sailing
 - Animated 3D ocean with waves and particles
 - Automaticly generated islands and scenery
 - Expetition route
@@ -11,6 +15,7 @@ A 3D fjord exploration and sailing game build with Three.js and Vite.
 - Compass, minimap, speed and objective HUD
 - Desktop keyboard and mobile touch controls
 - Responsive interface for smaller/bigger screens
+
 
 ### Controlls
 
