@@ -1,15 +1,28 @@
 <div align="center">
-<h1>Fjording-sim</h1>
-<p>
-A 3D browser game designed to simulate "Fjording". You can steer your motor boat through the fjords and open your workstation and start programming.
-</p>
+
+# Fjording-sim
+
+**A 3D browser game designed to simulate "Fjording".**  
+*Steer your motor boat through Norwegian fjords, then step into your onboard workstation and start programming.*
+
+<br />
+
+<a href="https://fjording.linuskjk.hackclub.app/" target="_blank">
+  <img src="https://shields.io▶_Play_Live_Demo-2ea44f?style=for-the-badge" alt="Play Live Demo" />
+</a>
+
+
 </div>
+
+---
 
 ## About the Project
 
 <div align="center"> 
-  <img src="assets/output.gif" alt="screenshot" />
+  <img src="assets/output.gif" alt="Fjording-sim gameplay preview" width="85%" />
 </div>
+
+
 
 ## Controls
 
