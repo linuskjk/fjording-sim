@@ -1,6 +1,15 @@
-# Fjording Sim
-
+<div align="center">
+<h1>Fjording-sim</h1>
+<p>
 A 3D browser game designed to simulate "Fjording". You can steer your motor boat through the fjords and open your workstation and start programming.
+</p>
+</div>
+
+## About the Project
+
+<div align="center"> 
+  <img src="assets/output.gif" alt="screenshot" />
+</div>
 
 ## Controls
 
@@ -78,6 +87,17 @@ Production files are generated in `dist/`.
     ├── python.worker.js # Isolated Pyodide runtime worker
     └── style.css        # Game HUD, transitions, desktop and app styling
 ```
+
+## Images
+
+### Sailing
+<img width="2510" height="1303" alt="grafik" src="https://github.com/user-attachments/assets/7fa4ecec-3e25-454c-a10d-6b520f0e20cd" />
+
+### Fjord OS
+<img width="2511" height="1296" alt="grafik" src="https://github.com/user-attachments/assets/c1050018-1005-44c6-b401-17e7e16c3f88" />
+<img width="2507" height="1301" alt="grafik" src="https://github.com/user-attachments/assets/7db8205a-91a4-4fd7-b304-a2d1088aeac9" />
+
+
 
 ## Technologies
 
